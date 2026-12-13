@@ -102,10 +102,13 @@ def long_format_print(files, target_dir)
     modified_time: file_details.map{ |detail| detail[:modified_time].to_s.length }.max,
     file_name: file_details.map{ |detail| detail[:file_name].to_s.length }.max
   }
-  # binding.break
 
   output_lines = file_details.map do |file|
-    "#{file[:mode]}  #{file[:link_count].to_s.rjust(column_widths[:link_count])} #{file[:user_name].ljust(column_widths[:user_name])}  #{file[:group_name].ljust(column_widths[:group_name])}  #{file[:size].to_s.rjust(column_widths[:size])} #{file[:modified_time].ljust(column_widths[:modified_time])} #{file[:file_name]}"
+    binding.break
+    # シンボリックリンクがあるかどうか判定し、あれば "ファイル名 -> リンク名"として表示する
+    file_name = File.symlink?(File.join(target_dir, file[:file_name])) ? "#{file[:file_name]} -> #{File.readlink(File.join(target_dir, file[:file_name]))} " : file[:file_name]
+
+    "#{file[:mode]}  #{file[:link_count].to_s.rjust(column_widths[:link_count])} #{file[:user_name].ljust(column_widths[:user_name])}  #{file[:group_name].ljust(column_widths[:group_name])}  #{file[:size].to_s.rjust(column_widths[:size])} #{file[:modified_time].ljust(column_widths[:modified_time])} #{ file_name }"
   end
   puts output_lines
 end
