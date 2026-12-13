@@ -4,6 +4,7 @@
 require 'optparse'
 require 'etc'
 require 'debug'
+require 'date'
 
 def ls(target_dir, long_format)
   files = Dir.glob('*', base: target_dir).sort
@@ -74,7 +75,8 @@ def long_format_print(files, target_dir)
     size = file_stat[:stat].size
 
     # 最終更新日
-    modified_time = file_stat[:stat].mtime.strftime('%b %e %H:%M')
+    # 今日の日付から6ヶ月（182日）より前の場合は時刻ではなく年を表示する
+    modified_time = Time.now.to_date - 182 >= file_stat[:stat].mtime.to_date ? file_stat[:stat].mtime.strftime('%b %e  %Y') : file_stat[:stat].mtime.strftime('%b %e %H:%M')
 
     # ファイル名
     file_name = file_stat[:name]
@@ -104,10 +106,9 @@ def long_format_print(files, target_dir)
   }
 
   output_lines = file_details.map do |file|
-    binding.break
     # シンボリックリンクがあるかどうか判定し、あれば "ファイル名 -> リンク名"として表示する
     file_name = File.symlink?(File.join(target_dir, file[:file_name])) ? "#{file[:file_name]} -> #{File.readlink(File.join(target_dir, file[:file_name]))} " : file[:file_name]
-
+    
     "#{file[:mode]}  #{file[:link_count].to_s.rjust(column_widths[:link_count])} #{file[:user_name].ljust(column_widths[:user_name])}  #{file[:group_name].ljust(column_widths[:group_name])}  #{file[:size].to_s.rjust(column_widths[:size])} #{file[:modified_time].ljust(column_widths[:modified_time])} #{ file_name }"
   end
   puts output_lines
