@@ -6,6 +6,28 @@ require 'etc'
 require 'debug'
 require 'date'
 
+FILE_TYPES = {
+  '10' => '-',
+  '4' => 'd',
+  '2' => 'c',
+  '6' => 'b',
+  '1' => 'p',
+  '12' => 'l',
+  '14' => 's',
+  '16' => 'w'
+}.freeze
+
+PERMISSIONS = {
+  '0' => '---',
+  '1' => '--x',
+  '2' => '-w-',
+  '3' => '-wx',
+  '4' => 'r--',
+  '5' => 'r-x',
+  '6' => 'rw-',
+  '7' => 'rwx'
+}.freeze
+
 def ls(target_dir, long_format)
   files = Dir.glob('*', base: target_dir).sort
   return if files.empty?
@@ -39,7 +61,14 @@ def long_format_print(files, target_dir)
   column_widths = max_column_widths(file_details)
   output_lines = file_details.map do |file|
     # binding.break
-    "#{file[:mode]}  #{file[:link_count].to_s.rjust(column_widths[:link_count])} #{file[:user_name].ljust(column_widths[:user_name])}  #{file[:group_name].ljust(column_widths[:group_name])}  #{file[:size].to_s.rjust(column_widths[:size])} #{file[:modified_time].ljust(column_widths[:modified_time])} #{file[:name]}"
+    mode = file[:mode]
+    link_count = file[:link_count].to_s.rjust(column_widths[:link_count])
+    user_name = file[:user_name].ljust(column_widths[:user_name])
+    group_name = file[:group_name].ljust(column_widths[:group_name])
+    size = file[:size].to_s.rjust(column_widths[:size])
+    modified_time = file[:modified_time].ljust(column_widths[:modified_time])
+    name = file[:name]
+    "#{mode}  #{link_count} #{user_name}  #{group_name}  #{size} #{modified_time} #{name}"
   end
   puts output_lines
 end
@@ -72,32 +101,11 @@ def file_mode(stat)
   # ファイルタイプ
   stat_mode = stat.mode.to_s(8)
   file_type_num = stat_mode.slice(0..-5)
-  file_type = case file_type_num
-              when '10' then '-'
-              when '4' then 'd'
-              when '2' then 'c'
-              when '6' then 'b'
-              when '1' then 'p'
-              when '12' then 'l'
-              when '14' then 's'
-              when '16' then 'w'
-              else '?'
-              end
+  file_type = FILE_TYPES.fetch(file_type_num, '?')
 
   # ファイルパーミッション
   perm_nums = stat_mode.slice(-3..-1).chars
-  file_permission = perm_nums.map do |perm_num|
-    case perm_num
-    when '0' then '---'
-    when '1' then '--x'
-    when '2' then '-w-'
-    when '3' then '-wx'
-    when '4' then 'r--'
-    when '5' then 'r-x'
-    when '6' then 'rw-'
-    when '7' then 'rwx'
-    end
-  end.join
+  file_permission = perm_nums.map { |perm_num| PERMISSIONS[perm_num] }.join
 
   "#{file_type}#{file_permission}"
 end
