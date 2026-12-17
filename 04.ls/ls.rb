@@ -3,7 +3,6 @@
 
 require 'optparse'
 require 'etc'
-require 'debug'
 require 'date'
 
 FILE_TYPES = {
@@ -45,22 +44,17 @@ def default_print(files)
 end
 
 def long_format_print(files, target_dir)
-  # ループでfilesのそれぞれのnameとstatを複合して変数に入れていく
   file_stats = files.map do |file|
     path = File.join(target_dir, file)
     { name: file, stat: File.lstat(path) }
   end
-  # ループでtotal(ブロック数)の合計を出す
-  total = file_stats.sum { |file_stat| file_stat[:stat].blocks }
 
-  # fileの情報を取得していく
+  total = file_stats.sum { |file_stat| file_stat[:stat].blocks }
   file_details = get_file_details(target_dir, file_stats)
 
-  # ループで表示していく
   puts "total #{total}"
   column_widths = max_column_widths(file_details)
   output_lines = file_details.map do |file|
-    # binding.break
     mode = file[:mode]
     link_count = file[:link_count].to_s.rjust(column_widths[:link_count])
     user_name = file[:user_name].ljust(column_widths[:user_name])
@@ -98,22 +92,16 @@ def str_length(str)
 end
 
 def file_mode(stat)
-  # ファイルタイプ
   stat_mode = stat.mode.to_s(8)
   file_type_num = stat_mode.slice(0..-5)
   file_type = FILE_TYPES.fetch(file_type_num, '?')
-
-  # ファイルパーミッション
   perm_nums = stat_mode.slice(-3..-1).chars
   file_permission = perm_nums.map { |perm_num| PERMISSIONS[perm_num] }.join
-
   "#{file_type}#{file_permission}"
 end
 
-# file_detailsを作成する
 def get_file_details(target_dir, file_stats)
   file_stats.map do |file_stat|
-    # file_detailsのハッシュ構築
     {
       mode: file_mode(file_stat[:stat]),
       link_count: file_stat[:stat].nlink,
@@ -126,7 +114,6 @@ def get_file_details(target_dir, file_stats)
   end
 end
 
-# max_column_widthの配列作成
 def max_column_widths(file_details)
   {
     link_count: file_details.map { |detail| detail[:link_count].to_s.length }.max,
@@ -138,7 +125,6 @@ def max_column_widths(file_details)
 end
 
 def format_modified_time(mtime)
-  # if Time.now.to_date - 182 >= file_stat[:stat].mtime.to_date
   if Time.now.to_date - 182 >= mtime.to_date
     mtime.strftime('%b %e  %Y')
   else
