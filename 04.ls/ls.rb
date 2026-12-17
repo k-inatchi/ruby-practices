@@ -113,26 +113,15 @@ end
 # file_detailsを作成する
 def get_file_details(target_dir, file_stats)
   file_stats.map do |file_stat|
-    mode = file_mode(file_stat[:stat]) # ファイルモードの特定
-    link_count = file_stat[:stat].nlink # リンクカウント
-    user_name = Etc.getpwuid(file_stat[:stat].uid).name # ユーザー名
-    group_name = Etc.getgrgid(file_stat[:stat].gid).name # グループ名
-    size = file_stat[:stat].size # size
-    modified_time = Time.now.to_date - 182 >= file_stat[:stat].mtime.to_date ? file_stat[:stat].mtime.strftime('%b %e  %Y') : file_stat[:stat].mtime.strftime('%b %e %H:%M')
-    file_name = if File.symlink?(File.join(target_dir, file_stat[:name]))
-                  "#{file_stat[:name]} -> #{File.readlink(File.join(target_dir, file_stat[:name]))}"
-                else
-                  file_stat[:name]
-                end
     # file_detailsのハッシュ構築
     {
-      mode: mode,
-      link_count: link_count,
-      user_name: user_name,
-      group_name: group_name,
-      size: size,
-      modified_time: modified_time,
-      name: file_name
+      mode: file_mode(file_stat[:stat]),
+      link_count: file_stat[:stat].nlink,
+      user_name: Etc.getpwuid(file_stat[:stat].uid).name,
+      group_name: Etc.getgrgid(file_stat[:stat].gid).name,
+      size: file_stat[:stat].size,
+      modified_time: format_modified_time(file_stat[:stat].mtime),
+      name: format_file_name(target_dir, file_stat[:name])
     }
   end
 end
@@ -146,6 +135,23 @@ def max_column_widths(file_details)
     size: file_details.map { |detail| detail[:size].to_s.length }.max,
     modified_time: file_details.map { |detail| detail[:modified_time].to_s.length }.max
   }
+end
+
+def format_modified_time(mtime)
+  # if Time.now.to_date - 182 >= file_stat[:stat].mtime.to_date
+  if Time.now.to_date - 182 >= mtime.to_date
+    mtime.strftime('%b %e  %Y')
+  else
+    mtime.strftime('%b %e %H:%M')
+  end
+end
+
+def format_file_name(target_dir, file_name)
+  if File.symlink?(File.join(target_dir, file_name))
+    "#{file_name} -> #{File.readlink(File.join(target_dir, file_name))}"
+  else
+    file_name
+  end
 end
 
 opt = OptionParser.new
