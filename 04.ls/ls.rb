@@ -4,7 +4,6 @@
 require 'optparse'
 require 'etc'
 require 'date'
-require 'debug'
 
 FILE_TYPES = {
   '10' => '-',
