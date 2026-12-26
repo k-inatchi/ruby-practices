@@ -29,16 +29,15 @@ PERMISSIONS = {
 }.freeze
 
 def ls(target_dir, options)
-  files = Dir.glob('*', base: target_dir).sort
-  Dir.entries(target_dir)
-  listed_files = listed_files(files, target_dir, options)
-  return if listed_files.empty?
-  options[:long_format] == true ? long_format_print(listed_files, target_dir) : default_print(listed_files)
+  files = listed_files(target_dir, options)
+  return if files.empty?
+
+  options[:long_format] == true ? long_format_print(files, target_dir) : default_print(files)
 end
 
-def listed_files(files, target_dir, options)
-  sorted_files = options[:show_all] == true ? Dir.entries(target_dir).sort : Dir.glob('*', base: target_dir).sort
-  listed_files = options[:sort_reverse] == true ? sorted_files.reverse : sorted_files
+def listed_files(target_dir, options)
+  sorted_files = options[:show_all] ? Dir.entries(target_dir).sort : Dir.glob('*', base: target_dir).sort
+  listed_files = options[:sort_reverse] ? sorted_files.reverse : sorted_files
   listed_files
 end
 
