@@ -37,8 +37,7 @@ end
 
 def listed_files(target_dir, options)
   sorted_files = options[:show_all] ? Dir.entries(target_dir).sort : Dir.glob('*', base: target_dir).sort
-  listed_files = options[:sort_reverse] ? sorted_files.reverse : sorted_files
-  listed_files
+  options[:sort_reverse] ? sorted_files.reverse : sorted_files
 end
 
 def default_print(files)
@@ -148,7 +147,7 @@ def format_file_name(target_dir, file_name)
 end
 
 opt = OptionParser.new
-options = {show_all: false, sort_reverse: false, long_format: false}
+options = { show_all: false, sort_reverse: false, long_format: false }
 
 opt.on('-a') { |v| options[:show_all] = v }
 opt.on('-r') { |v| options[:sort_reverse] = v }
