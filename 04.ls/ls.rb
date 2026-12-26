@@ -27,11 +27,16 @@ PERMISSIONS = {
   '7' => 'rwx'
 }.freeze
 
-def ls(target_dir, long_format)
-  files = Dir.glob('*', base: target_dir).sort
+def ls(target_dir, options)
+  files = listed_files(target_dir, options)
   return if files.empty?
 
-  long_format == true ? long_format_print(files, target_dir) : default_print(files)
+  options[:long_format] ? long_format_print(files, target_dir) : default_print(files)
+end
+
+def listed_files(target_dir, options)
+  sorted_files = options[:show_all] ? Dir.entries(target_dir).sort : Dir.glob('*', base: target_dir).sort
+  options[:sort_reverse] ? sorted_files.reverse : sorted_files
 end
 
 def default_print(files)
@@ -141,7 +146,10 @@ def format_file_name(target_dir, file_name)
 end
 
 opt = OptionParser.new
-long_format = false
-opt.on('-l') { |v| long_format = v }
+options = { show_all: false, sort_reverse: false, long_format: false }
+
+opt.on('-a') { |v| options[:show_all] = v }
+opt.on('-r') { |v| options[:sort_reverse] = v }
+opt.on('-l') { |v| options[:long_format] = v }
 paths = opt.parse(ARGV)
-ls(paths.empty? ? '.' : paths[0], long_format)
+ls(paths.empty? ? '.' : paths[0], options)
