@@ -32,7 +32,7 @@ def ls(target_dir, options)
   files = listed_files(target_dir, options)
   return if files.empty?
 
-  options[:long_format] == true ? long_format_print(files, target_dir) : default_print(files)
+  options[:long_format] ? long_format_print(files, target_dir) : default_print(files)
 end
 
 def listed_files(target_dir, options)
